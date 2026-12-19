@@ -1,3 +1,10 @@
+# Bài nộp Chương 5 — Nguyễn Văn Thắng
+
+1. [Bài 5.3: Bảng Kanban GitHub](https://github.com/users/Loki-sama119/projects/3)
+2. [Bài 5.4: Bản minh chứng Jira](bai-5.4-jira-tms.md)
+
+---
+
 # TMS — Quản lý yêu cầu (ICTU)
 
 Bài thực hành 5.3, Chương 5. Dữ liệu TMS trong repo là tình huống bài tập; trạng thái mô phỏng không phải bằng chứng đã lập trình hệ thống TMS.
