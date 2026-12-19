@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ma trận truy vết TMS
+    url: https://github.com/Loki-sama119/tms-requirements/blob/main/TRACEABILITY.md
+    about: Đối chiếu NEED, FEAT và UC của bài thực hành.
+  - name: Hướng dẫn board và quy trình RE
+    url: https://github.com/Loki-sama119/tms-requirements/blob/main/README.md#kanban-va-tu-dong-hoa
+    about: Mở ma trận và hướng dẫn cấu hình, kiểm thử quy trình quản lý yêu cầu.

@@ -1,0 +1,37 @@
+name: Check Traceability
+on:
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+permissions:
+  issues: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Kiểm tra ca sử dụng và FEAT cha
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=all&per_page=100" > "$RUNNER_TEMP/tms-issues.json"
+          jq -r '
+            (add | map(select(.pull_request == null))) as $issues
+            | [$issues[]
+              | select(any(.labels[]?; .name == "use-case") or (.title | test("^(UC-|\\[UC\\])"; "i")))
+              | . as $uc
+              | ((.body // "") | [scan("(?m)^- Issue FEAT cha:[^\\n]*#([0-9]+)") | .[0] | tonumber] | first) as $p
+              | ((.body // "") | [scan("(?m)^- FEAT ID:[[:blank:]]*(FEAT-[0-9]+)") | .[0]] | first) as $fid
+              | select((any(.labels[]?; .name == "use-case") | not)
+                  or $p == null or $fid == null
+                  or (any($issues[]; .number == $p and (.title | startswith($fid + ":"))
+                          and any(.labels[]?; .name == "feature")) | not))
+              | $uc.number] | .[]
+          ' "$RUNNER_TEMP/tms-issues.json" > "$RUNNER_TEMP/tms-gaps.txt"
+          if test -s "$RUNNER_TEMP/tms-gaps.txt"; then
+            echo 'Các issue UC thiếu nhãn hoặc liên kết FEAT hợp lệ:' >> "$GITHUB_STEP_SUMMARY"
+            sed 's/^/- Issue #/' "$RUNNER_TEMP/tms-gaps.txt" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo 'Tất cả UC có nhãn use-case và trỏ đến một issue FEAT hợp lệ.' >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,19 @@
+name: Label new requirements
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  mark:
+    if: ${{ !contains(github.event.issue.labels.*.name, 'bug') }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - name: Gán nhãn cần phân tích
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' '{"labels":["needs-analysis"]}' | gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/labels" --input -
